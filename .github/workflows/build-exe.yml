@@ -1,0 +1,28 @@
+name: Build PotatoQuiz exe
+on:
+  push:
+    paths: ["PotatoQuiz/**", ".github/workflows/build-exe.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build exe
+        shell: powershell
+        run: |
+          Install-Module ps2exe -Scope CurrentUser -Force
+          Invoke-ps2exe -inputFile PotatoQuiz\PotatoQuiz.ps1 -outputFile PotatoQuiz.exe -noConsole -title "PotatoQuiz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PotatoQuiz
+          path: PotatoQuiz.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: potatoquiz-latest
+          name: PotatoQuiz
+          body: Download PotatoQuiz.exe and double-click it. Try to click No.
+          files: PotatoQuiz.exe
+          make_latest: true
